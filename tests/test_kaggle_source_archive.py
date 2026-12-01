@@ -65,8 +65,6 @@ class ArchiveTests(unittest.TestCase):
                 self.assertIn('weights_only=True', text)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class SafeDirTests(unittest.TestCase):
@@ -89,6 +87,7 @@ class SafeDirTests(unittest.TestCase):
         import os
         from pathlib import Path
         ns, tempfile = self.load('municipal-source-balanced-v19.py')
+        self.addCleanup(os.environ.pop, 'SAFE_DIR_TEST', None)
         safe = ns['safe_dir']
         bad = ['', '.', '/', '/kaggle/working', '/etc/ssh', '/tmp', '/kaggle/input/x',
                '/kaggle/working/../etc/x', str(Path.home())]
@@ -111,3 +110,7 @@ class SafeDirTests(unittest.TestCase):
             self.assertTrue((root / ns['MARKER']).exists())
             self.assertFalse((root / 'keep.txt').exists())
         os.environ.pop('SAFE_DIR_TEST', None)
+
+
+if __name__ == '__main__':
+    unittest.main()
