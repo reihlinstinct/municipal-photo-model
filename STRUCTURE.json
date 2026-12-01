@@ -154,7 +154,8 @@
         "DESIGN.md",
         "RUN-SAFETY.md",
         "LABEL-REVIEW.md",
-        "INDEPENDENT-CLASSIFIERS.md"
+        "INDEPENDENT-CLASSIFIERS.md",
+        "KAGGLE-SOURCE-ARCHIVE.md"
       ],
       "forbid": [
         "*.jpg",
@@ -294,7 +295,8 @@
         "test_review_server.py",
         "review_browser_check.py",
         "test_photo_labeler_worker.py",
-        "test_independent.py"
+        "test_independent.py",
+        "test_kaggle_source_archive.py"
       ],
       "forbid": [
         "*.jpg",
@@ -419,6 +421,19 @@
         "mark-page.mjs",
         "wrangler.toml",
         "README.md"
+      ]
+    },
+    "scripts/kaggle_archive": {
+      "allow": [
+        "*.py"
+      ],
+      "required": [],
+      "forbid": [
+        "*.json",
+        "*.jpg",
+        "*.png",
+        "*.pt",
+        "*.zip"
       ]
     }
   }
