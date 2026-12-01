@@ -70,7 +70,7 @@ def clear_root(root):
     (root / MARKER).write_text('created by the archived launcher\n')
 
 code = safe_dir('MUNICIPAL_RUNTIME_CODE', '/kaggle/working/runtime-code')
-code.mkdir(exist_ok=True)
+code.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(original_code / 'train_bounded.py', code / 'train_bounded.py')
 (code / 'training_worker.py').write_text(Path(__file__).with_name('municipal-fullframe-v17-worker.py').read_text())
 expected_runtime = {'train_bounded.py': ('59addb' 'caf735' 'a52983' 'c73793' '4bda38' '2dc992' 'cb66d1' '5a688a' 'b3835c' '0f0636' 'a879'), 'training_worker.py': ('e9df0c' '0c79f5' '3dcd8a' '9835f5' '2b588c' 'b80112' '1b6f22' '2587e1' '6cde56' '376cb1' '3ce1')}
