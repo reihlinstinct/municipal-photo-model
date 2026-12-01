@@ -67,7 +67,14 @@ for path in files:
     if path.suffix.lower() in {'.jpg', '.jpeg', '.png', '.webp'}:
         by_name.setdefault(path.name, []).append(path)
 
-root = Path(os.environ.get('MUNICIPAL_TRAIN_ROOT', '/kaggle/working/train-root'))
+def safe_dir(name, default):
+    raw = os.environ.get(name, '').strip() or default
+    path = Path(raw)
+    if not path.is_absolute() or '..' in path.parts or len(path.parts) < 3 or path == Path.home():
+        raise ValueError(name + ' must be an absolute dedicated directory')
+    return path
+
+root = safe_dir('MUNICIPAL_TRAIN_ROOT', '/kaggle/working/train-root')
 if root.exists():
     shutil.rmtree(root)
 (root / 'images').mkdir(parents=True, exist_ok=True)

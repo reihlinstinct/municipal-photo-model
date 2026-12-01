@@ -38,7 +38,14 @@ for name, digest in expected.items():
         raise ValueError('Candidate training code hash mismatch')
 
 original_code=code
-code=Path(os.environ.get('MUNICIPAL_RUNTIME_CODE','/kaggle/working/runtime-code'))
+def safe_dir(name, default):
+    raw = os.environ.get(name, '').strip() or default
+    path = Path(raw)
+    if not path.is_absolute() or '..' in path.parts or len(path.parts) < 3 or path == Path.home():
+        raise ValueError(name + ' must be an absolute dedicated directory')
+    return path
+
+code=safe_dir('MUNICIPAL_RUNTIME_CODE', '/kaggle/working/runtime-code')
 code.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(original_code/'train_bounded.py',code/'train_bounded.py')
 (code/'training_worker.py').write_text(Path(__file__).with_name('municipal-source-balanced-v19-worker.py').read_text())
@@ -77,7 +84,7 @@ for path in files:
     if path.suffix.lower() in {'.jpg', '.jpeg', '.png', '.webp'}:
         by_name.setdefault(path.name, []).append(path)
 
-root = Path(os.environ.get('MUNICIPAL_TRAIN_ROOT', '/kaggle/working/train-root'))
+root = safe_dir('MUNICIPAL_TRAIN_ROOT', '/kaggle/working/train-root')
 if root.exists():
     shutil.rmtree(root)
 (root / 'images').mkdir(parents=True, exist_ok=True)

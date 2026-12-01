@@ -13,7 +13,7 @@ from torchvision import models
 LABELS = ['sidewalk_parking', 'red_white', 'crosswalk_obstruction']
 EXPECTED_CODE = {
     'train_bounded.py': ('59addb' 'caf735' 'a52983' 'c73793' '4bda38' '2dc992' 'cb66d1' '5a688a' 'b3835c' '0f0636' 'a879'),
-    'training_worker.py': ('507e37' '6284a6' 'e84fc5' '8da917' '638184' 'b9c873' '577025' 'd3f7f3' '5181ae' '6e9876' '85f8'),
+    'training_worker.py': ('ada967' '493b8c' 'd79f1a' '706a19' 'e30b43' 'd3d1b1' 'cdf4cc' 'be65b4' '4cd682' '27a14d' 'a317'),
 }
 
 def sha256(path):
