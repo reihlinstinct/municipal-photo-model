@@ -41,9 +41,31 @@ original_code=code
 def safe_dir(name, default):
     raw = os.environ.get(name, '').strip() or default
     path = Path(raw)
-    if not path.is_absolute() or '..' in path.parts or len(path.parts) < 3 or path == Path.home():
-        raise ValueError(name + ' must be an absolute dedicated directory')
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError(name + ' must be an absolute path without ..')
+    path = path.resolve()
+    bases = [Path('/kaggle/working').resolve(), Path('/tmp').resolve()]
+    if not any(base in path.parents for base in bases):
+        raise ValueError(name + ' must be a strict subdirectory of /kaggle/working or /tmp')
+    protected = [Path.home().resolve(), Path(__file__).resolve().parent] + [p.resolve() for p in input_roots()]
+    for item in protected:
+        if path == item or item in path.parents or path in item.parents:
+            raise ValueError(name + ' overlaps a protected directory')
     return path
+
+
+MARKER = '.municipal-train-root'
+
+
+def clear_root(root):
+    if root.exists():
+        if not root.is_dir() or root.is_symlink():
+            raise ValueError('train root is not a plain directory')
+        if any(root.iterdir()) and not (root / MARKER).exists():
+            raise ValueError('refusing to delete a non-empty directory without the marker')
+        shutil.rmtree(root)
+    root.mkdir(parents=True)
+    (root / MARKER).write_text('created by the archived launcher\n')
 
 code=safe_dir('MUNICIPAL_RUNTIME_CODE', '/kaggle/working/runtime-code')
 code.mkdir(parents=True,exist_ok=True)
@@ -85,8 +107,7 @@ for path in files:
         by_name.setdefault(path.name, []).append(path)
 
 root = safe_dir('MUNICIPAL_TRAIN_ROOT', '/kaggle/working/train-root')
-if root.exists():
-    shutil.rmtree(root)
+clear_root(root)
 (root / 'images').mkdir(parents=True, exist_ok=True)
 for row in rows:
     candidates = by_name.get(Path(row['image']).name, [])
