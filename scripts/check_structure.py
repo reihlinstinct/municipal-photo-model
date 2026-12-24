@@ -8,8 +8,12 @@ if sys.version_info < (3, 11):
     raise SystemExit("Python 3.11 or newer is required")
 
 def check(root: Path) -> list[str]:
-    spec = json.loads((root / 'STRUCTURE.json').read_text())
+    spec_path = root / 'STRUCTURE.json'
+    spec = json.loads(spec_path.read_text(encoding='utf-8'))
     problems = []
+    for name in ('STRUCTURE.json', '.repo-layout.yml'):
+        if not (root / name).read_bytes().endswith(b'\n'):
+            problems.append(name + ': missing trailing newline')
     rules = spec['folders']
     for path in root.rglob('*'):
         if not path.is_file() or '.git' in path.parts or '__pycache__' in path.parts:
